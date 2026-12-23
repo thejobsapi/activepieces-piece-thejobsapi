@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+First version.
+
+- Connection: API key, checked with a request that returns no job records.
+- Action **Search Jobs**: `GET /v1/jobs` with filters, cursor pagination and bounds on jobs and requests.
+- Action **Get Job**: `GET /v1/jobs/{id}`.
+- Trigger **New Job**: polls on a chosen schedule, de-duplicates by job ID and caps the jobs per check.

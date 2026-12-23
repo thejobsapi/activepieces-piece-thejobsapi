@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      # Lifecycle scripts stay off; nothing in the build needs them.
+      - run: npm ci --ignore-scripts
+      # Typecheck, lint, formatting, offline tests, build and bundle check.
+      # No API key is used anywhere.
+      - run: npm run check
