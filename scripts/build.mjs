@@ -1,7 +1,15 @@
 // Builds dist/: one self-contained src/index.js and a package.json without
 // dependencies, the layout Activepieces uses for its own pieces.
 import { build } from 'esbuild';
-import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +32,7 @@ const result = await build({
   // The engine looks for an export whose constructor is named "Piece".
   keepNames: true,
   treeShaking: true,
-  legalComments: 'none',
+  legalComments: 'eof',
   metafile: true,
   logLevel: 'warning',
 });
@@ -39,6 +47,30 @@ if (size > MAX_BUNDLE_BYTES) {
   );
 }
 
+// Collect copyright and license text for the code shipped in the bundle.
+const modules = new Set(
+  Object.keys(result.metafile.inputs)
+    .map((name) => name.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0])
+    .filter(Boolean),
+);
+const notices = [];
+for (const folder of [...modules].sort()) {
+  const dir = join(root, folder);
+  const pkg = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8'));
+  const licenseName = (await readdir(dir)).find((f) =>
+    /^license(\..+)?$/i.test(f),
+  );
+  const licensePath = licenseName
+    ? join(dir, licenseName)
+    : pkg.name.startsWith('@activepieces/')
+      ? join(root, 'LICENSE-Activepieces')
+      : null;
+  if (!licensePath) throw new Error('Missing license for ' + pkg.name);
+  notices.push(
+    pkg.name + ' ' + pkg.version + '\n' + (await readFile(licensePath, 'utf8')),
+  );
+}
+await writeFile(join(dist, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'));
 const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 const published = {
   name: manifest.name,
@@ -51,7 +83,13 @@ const published = {
   license: manifest.license,
   author: manifest.author,
   main: './src/index.js',
-  files: ['src/index.js', 'README.md', 'LICENSE', 'CHANGELOG.md'],
+  files: [
+    'THIRD-PARTY-NOTICES.txt',
+    'src/index.js',
+    'README.md',
+    'LICENSE',
+    'CHANGELOG.md',
+  ],
   engines: manifest.engines,
   publishConfig: manifest.publishConfig,
 };

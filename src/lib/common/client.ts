@@ -56,6 +56,12 @@ export async function getSample(
   query: Record<string, string>,
 ): Promise<unknown> {
   const response = await get('/v1/demo/jobs', query);
+  if (response.status === 400 || response.status === 410) {
+    throw new TheJobsApiError(
+      'Check the filters and start again without a cursor. The sample resets at midnight UTC.',
+      response.status,
+    );
+  }
   if (response.status !== 200) {
     throw new TheJobsApiError(
       `Sample jobs unavailable (HTTP ${response.status}).`,

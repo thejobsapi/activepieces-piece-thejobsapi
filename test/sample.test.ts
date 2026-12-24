@@ -8,12 +8,14 @@ const run = (propsValue: Record<string, unknown> = {}) =>
 describe('free sample', () => {
   it('keeps a saved connection off the request and preserves the cursor and sample metadata', async () => {
     const body = {
-      jobs: [job(42)],
-      sample: { size: 42, matched: 2 },
+      jobs: [job(42, { country: 'US' })],
+      sample: { country: 'US', size: 42, matched: 2 },
       next_cursor: 'b+c',
     };
     const { requests } = stubApi([{ status: 200, body }]);
-    expect(await run({ title: ' Engineer ', cursor: 'a+b' })).toEqual({
+    expect(
+      await run({ title: ' Engineer ', city: ' Houston, TX ', cursor: 'a+b' }),
+    ).toEqual({
       ...body,
       count: 1,
     });
@@ -22,6 +24,7 @@ describe('free sample', () => {
     expect(requests[0].queryParams).toEqual({
       limit: '5',
       title: 'Engineer',
+      city: 'Houston, TX',
       cursor: 'a+b',
     });
 

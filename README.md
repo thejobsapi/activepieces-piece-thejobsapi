@@ -4,7 +4,7 @@ Use The [Jobs API](https://thejobsapi.com/) in [Activepieces](https://www.active
 
 This piece is built and maintained by The Jobs API.
 
-Choose **Try with free sample jobs** to test a flow without a connection. The daily US sample uses no account credits. Use the optional title filter, then pass `next_cursor` to another sample step with the same filters for the next page. Check `sample.size` for the size of the current pool. The sample rotates, so use the connected trigger for alerts.
+Choose **Try with free sample jobs** to test a flow without a connection. The daily US sample uses no account credits. Use the optional title and city filters, then pass `next_cursor` to another sample step with the same filters for the next page. Check `sample.size` for the size of the current pool. The sample rotates, so use the connected trigger for alerts.
 
 ## What is in it
 
@@ -30,7 +30,7 @@ npm run check
 npm pack ./dist
 ```
 
-Ask a platform admin to upload the resulting archive under **Platform Admin → Catalogue → Pieces → Install Piece**. See [Managing pieces](https://www.activepieces.com/docs/admin-guide/guides/manage-pieces). The bundle has been tested in isolation. Installation in the Activepieces builder is still pending.
+Ask a platform admin to upload the resulting archive under **Platform Admin → Catalogue → Pieces → Install Piece**. See [Managing pieces](https://www.activepieces.com/docs/admin-guide/guides/manage-pieces). I tested the packed bundle in isolation and ran the sample action in a local Activepieces 0.95.0 builder in development mode. Account searches and triggers used simulated responses.
 
 ## Connect your account
 
@@ -179,6 +179,12 @@ npm run check
 - **The tests need no API key and no network.** Most replace the HTTP layer. One file uses the real HTTP client against a server on `127.0.0.1` that imitates the API. Employers in the test data are invented.
 - **The build** (`npm run build`) writes `dist/`: one self-contained `dist/src/index.js` and a `package.json` with no dependencies, the same layout Activepieces gives its own pieces ([Bundling Pieces](https://www.activepieces.com/docs/build-pieces/misc/bundling-pieces)). `npm pack ./dist` makes the archive that Activepieces can install.
 - The piece is written against `@activepieces/pieces-framework` 0.32.0. Requests use the built-in Node.js fetch client with redirects disabled.
+
+## City suggestions
+
+Type a city, then select a match or use your own text. The free action suggests cities from the current US sample. Connected searches and alerts use the selected country and any region codes you entered. Suggestions never send the typed text or an API key. They use no job credits.
+
+City suggestions for connected searches are adapted from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Place names and region codes are normalized and deduplicated. Bundled dependency licenses are included in `THIRD-PARTY-NOTICES.txt`.
 
 ## License
 

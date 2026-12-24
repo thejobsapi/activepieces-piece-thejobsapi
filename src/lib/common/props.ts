@@ -1,3 +1,4 @@
+import { cityInput } from './city';
 import { Property } from '@activepieces/pieces-framework';
 import { TheJobsApiError } from './client';
 import { COUNTRIES, CountryCode, LINKS } from './constants';
@@ -30,18 +31,13 @@ export const searchFilterProps = {
       'Words to find in the title only, with the same syntax as Search. Example: `nurse -senior`.',
     required: false,
   }),
-  city: Property.ShortText({
-    displayName: 'City',
-    description:
-      'A city in the chosen country, ideally with its region: `Houston, TX`, `Toronto, ON`, `Glasgow, Scotland`, `Perth, WA`, `München`.',
-    required: false,
-  }),
   regions: Property.ShortText({
     displayName: 'States, Provinces or Regions',
     description:
       'Codes or names, separated by commas: US states (`NY,TX`), Canadian provinces (`ON,BC`), UK nations (`SCT`), Australian states (`NSW`) or German Länder (`BY`).',
     required: false,
   }),
+  city: cityInput(normalizeCountry),
   remote: Property.StaticDropdown({
     displayName: 'Remote',
     required: false,

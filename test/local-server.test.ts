@@ -103,7 +103,10 @@ describe('over real HTTP, against a local imitation of the API', () => {
   it('does not send credentials or change TLS settings for a sample request', async () => {
     const tls = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
     replies = [
-      { status: 200, body: { jobs: [], sample: { size: 500, matched: 0 } } },
+      {
+        status: 200,
+        body: { jobs: [], sample: { country: 'US', size: 500, matched: 0 } },
+      },
     ];
     await sampleJobsAction.run({
       auth: AUTH,
