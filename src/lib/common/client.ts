@@ -1,9 +1,3 @@
-import {
-  AuthenticationType,
-  HttpMethod,
-  httpClient,
-} from '@activepieces/pieces-common';
-import axios, { AxiosInstance } from 'axios';
 import { API_BASE_URL, LINKS, REQUEST_TIMEOUT_MS } from './constants';
 
 export class TheJobsApiError extends Error {
@@ -40,13 +34,35 @@ export const timing = {
     new Promise((resolve) => setTimeout(resolve, ms)),
 };
 
-let sharedAxios: AxiosInstance | undefined;
+async function get(path: string, query: Record<string, string>, key?: string) {
+  const url = new URL(API_BASE_URL + path);
+  url.search = new URLSearchParams(query).toString();
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  const response = await fetch(url, {
+    method: 'GET',
+    headers,
+    redirect: 'error',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  return {
+    status: response.status,
+    headers: Object.fromEntries(response.headers),
+    body: parseBody(await response.text()),
+  };
+}
 
-// Returns every status instead of throwing, so Retry-After is readable and
-// errors are built without the request (and its Authorization header).
-function axiosInstance(): AxiosInstance {
-  sharedAxios ??= axios.create({ validateStatus: () => true });
-  return sharedAxios;
+export async function getSample(
+  query: Record<string, string>,
+): Promise<unknown> {
+  const response = await get('/v1/demo/jobs', query);
+  if (response.status !== 200) {
+    throw new TheJobsApiError(
+      `Sample jobs unavailable (HTTP ${response.status}).`,
+      response.status,
+    );
+  }
+  return response.body;
 }
 
 export async function apiGet<T>(params: {
@@ -68,16 +84,7 @@ export async function apiGet<T>(params: {
     const attemptsLeft = retry.retries - attempt;
     let response: { status: number; headers?: unknown; body: unknown };
     try {
-      response = await httpClient.sendRequest(
-        {
-          method: HttpMethod.GET,
-          url: `${API_BASE_URL}${path}`,
-          queryParams: query,
-          authentication: { type: AuthenticationType.BEARER_TOKEN, token: key },
-          timeout: REQUEST_TIMEOUT_MS,
-        },
-        axiosInstance(),
-      );
+      response = await get(path, query, key);
     } catch {
       // Timeout or connection failure. The caught error can hold the key: drop it.
       if (attemptsLeft > 0) {
@@ -93,7 +100,7 @@ export async function apiGet<T>(params: {
     const { status } = response;
     const headers = normalizeHeaders(response.headers);
     if (status >= 200 && status < 300) {
-      return { body: parseBody(response.body) as T, usage: readUsage(headers) };
+      return { body: response.body as T, usage: readUsage(headers) };
     }
 
     const problem = readProblem(response.body);

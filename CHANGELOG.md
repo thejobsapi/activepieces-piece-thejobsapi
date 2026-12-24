@@ -4,6 +4,7 @@
 
 First version.
 
+- **Try with free sample jobs** reads a single US sample page without credentials.
 - Connection: API key, checked with a request that returns no job records.
 - Action **Search Jobs**: `GET /v1/jobs` with filters, cursor pagination and bounds on jobs and requests.
 - Action **Get Job**: `GET /v1/jobs/{id}`.

@@ -21,6 +21,7 @@ vi.mock('../src/lib/common/constants', async (original) => ({
   REQUEST_TIMEOUT_MS: 400,
 }));
 
+import { sampleJobsAction } from '../src/lib/actions/sample-jobs';
 import { searchJobsAction } from '../src/lib/actions/search-jobs';
 import {
   NO_RETRY,
@@ -99,6 +100,30 @@ const problem = (status: number, extra: Record<string, unknown> = {}) => ({
 });
 
 describe('over real HTTP, against a local imitation of the API', () => {
+  it('does not send credentials or change TLS settings for a sample request', async () => {
+    const tls = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+    replies = [
+      { status: 200, body: { jobs: [], sample: { size: 500, matched: 0 } } },
+    ];
+    await sampleJobsAction.run({
+      auth: AUTH,
+      propsValue: { title: 'test' },
+    } as never);
+    expect(received).toHaveLength(1);
+    expect(received[0].headers.authorization).toBeUndefined();
+    expect(process.env.NODE_TLS_REJECT_UNAUTHORIZED).toBe(tls);
+  });
+
+  it('does not follow redirects with account credentials', async () => {
+    replies = [
+      { status: 302, headers: { Location: target.baseUrl + '/other' } },
+    ];
+    await expect(
+      apiGet({ apiKey: FAKE_KEY, path: '/v1/jobs', retry: NO_RETRY }),
+    ).rejects.toThrow();
+    expect(received).toHaveLength(1);
+  });
+
   it('sends the key in the Authorization header and the filters in the query string', async () => {
     replies = [
       {

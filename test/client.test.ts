@@ -35,21 +35,21 @@ describe('request', () => {
     expect(request.method).toBe('GET');
     expect(request.url).toBe('https://api.thejobsapi.com/v1/jobs');
     expect(request.queryParams).toEqual({ country: 'CA' });
-    expect(request.authentication).toEqual({
-      type: 'BEARER_TOKEN',
-      token: FAKE_KEY,
+    expect(request.headers).toEqual({
+      accept: 'application/json',
+      authorization: 'Bearer ' + FAKE_KEY,
     });
-    expect(request.timeout).toBe(30_000);
-    // The key is in the authentication field and nowhere else.
-    expect(
-      JSON.stringify({ ...request, authentication: undefined }),
-    ).not.toContain(FAKE_KEY);
+    expect(request.signal).toBeInstanceOf(AbortSignal);
+    expect(request.redirect).toBe('error');
+    expect(JSON.stringify({ ...request, headers: undefined })).not.toContain(
+      FAKE_KEY,
+    );
   });
 
   it('trims the key and refuses an empty one before any request', async () => {
     const api = stubApi([{ status: 200, body: {} }]);
     await apiGet({ apiKey: `  ${FAKE_KEY}\n`, path: '/v1/stats' });
-    expect(api.requests[0].authentication?.token).toBe(FAKE_KEY);
+    expect(api.requests[0].headers?.authorization).toBe('Bearer ' + FAKE_KEY);
 
     const empty = stubApi([]);
     const error = await failure(apiGet({ apiKey: '   ', path: '/v1/stats' }));

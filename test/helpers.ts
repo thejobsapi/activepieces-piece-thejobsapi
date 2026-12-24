@@ -1,4 +1,3 @@
-import { httpClient } from '@activepieces/pieces-common';
 import { Store } from '@activepieces/pieces-framework';
 import { vi } from 'vitest';
 import { timing } from '../src/lib/common/client';
@@ -15,9 +14,9 @@ export type SentRequest = {
   url: string;
   method: string;
   queryParams: Record<string, string>;
-  authentication?: { type: string; token: string };
   headers?: Record<string, string>;
-  timeout?: number;
+  redirect?: string;
+  signal?: AbortSignal | null;
 };
 
 /**
@@ -31,11 +30,19 @@ export function stubApi(responses: StubResponse[]) {
   vi.spyOn(timing, 'sleep').mockImplementation(async (ms: number) => {
     sleeps.push(ms);
   });
-  vi.spyOn(httpClient, 'sendRequest').mockImplementation(async (request) => {
-    requests.push(request as unknown as SentRequest);
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = new URL(String(input));
+    requests.push({
+      url: url.origin + url.pathname,
+      queryParams: Object.fromEntries(url.searchParams),
+      headers: Object.fromEntries(new Headers(init?.headers)),
+      method: init?.method ?? 'GET',
+      signal: init?.signal,
+      redirect: init?.redirect,
+    });
     const next = queue.shift();
     if (!next) {
-      throw new Error(`Unexpected request ${requests.length}: ${request.url}`);
+      throw new Error(`Unexpected request ${requests.length}: ${url.pathname}`);
     }
     if ('networkError' in next) {
       // Shaped like a real client failure, to prove none of it is passed on.
@@ -43,11 +50,10 @@ export function stubApi(responses: StubResponse[]) {
         config: { headers: { Authorization: `Bearer ${FAKE_KEY}` } },
       });
     }
-    return {
-      status: next.status,
-      headers: next.headers ?? {},
-      body: next.body,
-    };
+    return new Response(
+      typeof next.body === 'string' ? next.body : JSON.stringify(next.body),
+      { status: next.status, headers: next.headers },
+    );
   });
   return { requests, sleeps, remaining: () => queue.length };
 }

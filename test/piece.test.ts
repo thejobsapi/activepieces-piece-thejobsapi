@@ -56,9 +56,10 @@ describe('the piece', () => {
     );
   });
 
-  it('has the two actions and the trigger, each requiring the connection', () => {
+  it('only the sample runs without a connection', () => {
     expect(Object.keys(metadata.actions).sort()).toEqual([
       'get_job',
+      'sample_jobs',
       'search_jobs',
     ]);
     expect(Object.keys(metadata.triggers)).toEqual(['new_job']);
@@ -66,7 +67,7 @@ describe('the piece', () => {
       ...Object.values(metadata.actions),
       ...Object.values(metadata.triggers),
     ]) {
-      expect(step.requireAuth).toBe(true);
+      expect(step.requireAuth).toBe(step !== metadata.actions['sample_jobs']);
       expect(step.aiMetadata?.description?.length).toBeGreaterThan(80);
     }
     expect(metadata.triggers['new_job'].type).toBe('POLLING');
@@ -108,9 +109,10 @@ describe('the piece', () => {
     expect(trigger['description'].defaultValue).toBe('none');
   });
 
-  it('says in the builder that the API is paid, with links to thejobsapi.com only', () => {
+  it('distinguishes sample and account usage with first-party links', () => {
     const text = shownText();
-    expect(text).toContain('paid API with a 14-day free trial');
+    expect(text).toContain('14-day free trial');
+    expect(text).toContain('uses no key or credits');
     const links = text.match(/https?:\/\/[^\s)"'`]+/g) ?? [];
     expect(links.length).toBeGreaterThanOrEqual(6);
     for (const link of links) {

@@ -33,7 +33,7 @@ export const searchFilterProps = {
   city: Property.ShortText({
     displayName: 'City',
     description:
-      'A city in the chosen country, ideally with its region: `Toronto, ON`, `Houston, TX`, `Glasgow, Scotland`, `Perth, WA`, `München`.',
+      'A city in the chosen country, ideally with its region: `Houston, TX`, `Toronto, ON`, `Glasgow, Scotland`, `Perth, WA`, `München`.',
     required: false,
   }),
   regions: Property.ShortText({
@@ -106,7 +106,7 @@ export const searchFilterProps = {
 };
 
 export const usageNotice = Property.MarkDown({
-  value: `[The Jobs API](${LINKS.home}) is a paid API with a 14-day free trial. On the trial and the monthly allowance plans, every request and every job returned counts toward your plan, so ask only for what you need. [Plans and prices](${LINKS.pricing})`,
+  value: `Try with free sample jobs uses no key or credits. For full searches, The [Jobs API](${LINKS.home}) offers a 14-day free trial. Connected requests and jobs count toward your [plan allowance](${LINKS.pricing}).`,
 });
 
 export type SearchFilterInput = {

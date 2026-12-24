@@ -1,19 +1,20 @@
 # The Jobs API piece for Activepieces
 
-An [Activepieces](https://www.activepieces.com) piece for [The Jobs API](https://thejobsapi.com): search active job postings collected from employer career sites and hiring systems in the United States, Canada, the United Kingdom, Australia and Germany, and start a flow when a new job matches a saved search.
+Use The [Jobs API](https://thejobsapi.com/) in [Activepieces](https://www.activepieces.com) to search active listings in the United States, Canada, the United Kingdom, Australia and Germany. Start a flow when a new job matches a saved search.
 
 This piece is built and maintained by The Jobs API.
 
-> **The Jobs API is a paid service with a 14-day free trial.** The trial needs no card and covers all five countries. After it, a plan is required; the smallest is $15 a month. See [plans and prices](https://thejobsapi.com/pricing). On the trial and the monthly allowance plans, every request and every job returned counts toward the plan, so this piece asks for little by default.
+Choose **Try with free sample jobs** to test a flow without a connection. The daily US sample uses no account credits. Use the optional title filter, then pass `next_cursor` to another sample step with the same filters for the next page. Check `sample.size` for the size of the current pool. The sample rotates, so use the connected trigger for alerts.
 
 ## What is in it
 
-| Kind       | Name            | What it does                                                                                     |
-| ---------- | --------------- | ------------------------------------------------------------------------------------------------ |
-| Connection | **API Key**     | One field. Checked when you save it, with a request that returns no job records.                 |
-| Action     | **Search Jobs** | Finds jobs in one country with filters. Follows the cursor up to the number of jobs you ask for. |
-| Action     | **Get Job**     | Gets one job by its ID, with its full description.                                               |
-| Trigger    | **New Job**     | Runs when a job matching your search is first seen. Use it for job alerts.                       |
+| Kind       | Name                          | What it does                                                                                     |
+| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| Action     | **Try with free sample jobs** | Read one US sample page without a key.                                                           |
+| Connection | **API Key**                   | One field. Checked when you save it, with a request that returns no job records.                 |
+| Action     | **Search Jobs**               | Finds jobs in one country with filters. Follows the cursor up to the number of jobs you ask for. |
+| Action     | **Get Job**                   | Gets one job by its ID, with its full description.                                               |
+| Trigger    | **New Job**                   | Runs when a job matching your search is first seen. Use it for job alerts.                       |
 
 Other countries are not covered. A search reads one country at a time.
 
@@ -21,11 +22,19 @@ Other countries are not covered. A search reads one country at a time.
 
 The package name is `@thejobsapi/piece-thejobsapi`. It needs Activepieces 0.82.0 or newer.
 
-In your Activepieces instance, a platform admin opens **Platform Admin → Catalogue → Pieces**, clicks **Install Piece**, chooses to install from the npm registry and enters the package name. The piece then shows in the builder as **The Jobs API**. Activepieces describes the steps in [Pieces](https://www.activepieces.com/docs/admin-guide/guides/manage-pieces) and in [Community (Public NPM)](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community).
+Build the archive locally with Node.js 22 and npm. No published npm release is needed.
 
-The same screen also accepts a packed archive. To build one yourself, see [Development](#development).
+```sh
+npm ci --ignore-scripts
+npm run check
+npm pack ./dist
+```
 
-## Connect
+Ask a platform admin to upload the resulting archive under **Platform Admin → Catalogue → Pieces → Install Piece**. See [Managing pieces](https://www.activepieces.com/docs/admin-guide/guides/manage-pieces). The bundle has been tested in isolation. Installation in the Activepieces builder is still pending.
+
+## Connect your account
+
+Search Jobs, Get Job and New Job use your account allowance. A 14-day free trial is available. Continued account access requires a [plan](https://thejobsapi.com/pricing).
 
 1. [Start the free trial](https://thejobsapi.com/sign-up), or sign in if you have an account.
 2. Create a key on the [API keys page](https://thejobsapi.com/dashboard/keys). The full key is shown once.
@@ -40,7 +49,7 @@ The key is sent only to `https://api.thejobsapi.com`, in the `Authorization` hea
 | Country                      | United States, Canada, United Kingdom, Australia or Germany.                                                                                                      |
 | Search                       | Words in the title, employer and description. `"an exact phrase"`, `OR`, `-exclude` and `prefix*` work. See the [search guide](https://thejobsapi.com/docs/jobs). |
 | Job Title                    | Words in the title only, same syntax. `nurse -senior`.                                                                                                            |
-| City                         | Ideally with its region: `Toronto, ON`, `Houston, TX`, `Glasgow, Scotland`.                                                                                       |
+| City                         | Ideally with its region: `Houston, TX`, `Toronto, ON`, `Glasgow, Scotland`.                                                                                       |
 | States, Provinces or Regions | Codes or names separated by commas: `NY,TX`, `ON,BC`, `SCT`, `NSW`, `BY`.                                                                                         |
 | Remote                       | Any, remote jobs only, or exclude remote jobs.                                                                                                                    |
 | Salary                       | Any, only jobs with a stated salary, or only jobs without one.                                                                                                    |
@@ -124,7 +133,7 @@ What the trigger can use in a 31-day month:
 | Every 6 hours        |    124 |                           1,240 |
 | Once a day           |     31 |                             310 |
 
-For comparison, the smallest plan allows 5,000 requests and 10,000 jobs a month, and the trial 10,000 of each over 14 days. Current numbers are on the [pricing page](https://thejobsapi.com/pricing). A quiet search uses far fewer jobs than the table's ceiling, because a check returns only what was first seen recently.
+Check your [current plan limits](https://thejobsapi.com/pricing) before enabling frequent checks.
 
 When more jobs arrive between two checks than **Max New Jobs Per Check**, the newest are sent first and older ones can be skipped. Raise the number or check more often for a busy search.
 
@@ -169,8 +178,8 @@ npm run check
 
 - **The tests need no API key and no network.** Most replace the HTTP layer. One file uses the real HTTP client against a server on `127.0.0.1` that imitates the API. Employers in the test data are invented.
 - **The build** (`npm run build`) writes `dist/`: one self-contained `dist/src/index.js` and a `package.json` with no dependencies, the same layout Activepieces gives its own pieces ([Bundling Pieces](https://www.activepieces.com/docs/build-pieces/misc/bundling-pieces)). `npm pack ./dist` makes the archive that Activepieces can install.
-- The piece is written against `@activepieces/pieces-framework` 0.32.0 and `@activepieces/pieces-common` 0.12.5, the latest versions on npm.
+- The piece is written against `@activepieces/pieces-framework` 0.32.0. Requests use the built-in Node.js fetch client with redirects disabled.
 
 ## License
 
-[MIT](LICENSE) © [The Jobs API](https://thejobsapi.com)
+[MIT](LICENSE) © The [Jobs API](https://thejobsapi.com/)

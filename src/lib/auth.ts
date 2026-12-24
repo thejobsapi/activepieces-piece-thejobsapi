@@ -4,7 +4,7 @@ import { LINKS } from './common/constants';
 
 export const theJobsApiAuth = PieceAuth.SecretText({
   displayName: 'API Key',
-  description: `Create a key on the [API keys page](${LINKS.keys}) of your The Jobs API dashboard and paste it here. No account yet? [Start the 14-day free trial](${LINKS.signUp}). The Jobs API is a paid service: see [plans and prices](${LINKS.pricing}).`,
+  description: `Create a key on the [API keys page](${LINKS.keys}) of your The Jobs API dashboard and paste it here. No account yet? [Start the 14-day free trial](${LINKS.signUp}). Continued account access requires a [plan](${LINKS.pricing}).`,
   required: true,
   validate: async ({ auth }) => {
     try {

@@ -1,5 +1,6 @@
 import { createPiece } from '@activepieces/pieces-framework';
 import { PieceCategory } from '@activepieces/shared';
+import { sampleJobsAction } from './lib/actions/sample-jobs';
 import { getJobAction } from './lib/actions/get-job';
 import { searchJobsAction } from './lib/actions/search-jobs';
 import { theJobsApiAuth } from './lib/auth';
@@ -14,6 +15,6 @@ export const theJobsApi = createPiece({
   categories: [PieceCategory.HUMAN_RESOURCES],
   auth: theJobsApiAuth,
   authors: ['thejobsapi'],
-  actions: [searchJobsAction, getJobAction],
+  actions: [sampleJobsAction, searchJobsAction, getJobAction],
   triggers: [newJobTrigger],
 });

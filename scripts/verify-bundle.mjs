@@ -37,7 +37,8 @@ try {
   const metadata = piece.metadata();
   check(metadata.displayName === 'The Jobs API', 'wrong display name');
   check(
-    Object.keys(metadata.actions).sort().join() === 'get_job,search_jobs',
+    Object.keys(metadata.actions).sort().join() ===
+      'get_job,sample_jobs,search_jobs',
     `unexpected actions: ${Object.keys(metadata.actions)}`,
   );
   check(
